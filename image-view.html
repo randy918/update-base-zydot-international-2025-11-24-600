@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zydot Instructions - Image View</title>
+    <link rel="stylesheet" href="css/universal.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+            font-family: Arial, sans-serif;
+            overflow: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .image-viewer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        .back-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .back-button:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .image-title {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 0 20px;
+        }
+        
+        .main-image {
+            max-width: none;
+            max-height: none;
+            width: auto;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            background: white;
+            /* Start at reasonable size but allow unlimited growth */
+            min-width: 300px;
+            min-height: 200px;
+        }
+        
+        /* Desktop: Let browser zoom work naturally, just set good initial size via JavaScript */
+        @media screen and (min-width: 769px) {
+            .main-image {
+                /* No CSS size constraints - let browser zoom work naturally */
+                width: auto;
+                height: auto;
+                max-width: none;
+                max-height: none;
+                /* Browser zoom will control everything from the natural image size */
+            }
+        }
+        
+        .main-image:hover {
+            transform: scale(1.02);
+        }
+        
+        /* When image is clicked, it becomes even larger */
+        .main-image.zoomed {
+            transform: scale(1.5);
+            cursor: zoom-out;
+            z-index: 999;
+            border: 2px solid #007acc;
+        }
+        
+        .image-info {
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+        
+        .print-button {
+            margin-top: 20px;
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s ease;
+        }
+        
+        .print-button:hover {
+            background: #005fa3;
+        }
+        
+        /* Mobile adjustments */
+        @media screen and (max-width: 768px) {
+            .back-button {
+                width: 45px;
+                height: 45px;
+                top: 15px;
+                right: 15px;
+                font-size: 20px;
+            }
+            
+            .image-title {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .main-image {
+                min-width: 250px;
+                min-height: 150px;
+            }
+            
+            .image-viewer-container {
+                padding: 15px;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .back-button, .print-button { display: none !important; }
+            .main-image { 
+                max-width: 100% !important; 
+                max-height: none !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .image-viewer-container { 
+                padding: 0 !important; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="instructions.html" class="back-button" title="Back to Instructions">
+        &times;
+    </a>
+    
+    <div class="image-viewer-container">
+        <h1 class="image-title" id="imageTitle">Product Instructions</h1>
+        
+        <img id="mainImage" class="main-image" src="" alt="Product Instructions" />
+        
+        <div class="image-info">
+            <p>Click the image to view at full size. Use your browser's zoom (Cmd/Ctrl + or -) to adjust the viewing size.</p>
+            <p>This image will scale perfectly with your browser's zoom level.</p>
+        </div>
+        
+        <button class="print-button" onclick="window.print()">🖨️ Print This Image</button>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const imageSrc = urlParams.get('src');
+        const imageTitle = urlParams.get('title') || 'Product Instructions';
+        
+        // Set the image and title
+        if (imageSrc) {
+            document.getElementById('mainImage').src = imageSrc;
+            document.getElementById('mainImage').alt = imageTitle;
+            document.getElementById('imageTitle').textContent = imageTitle;
+            document.title = `Zydot Instructions - ${imageTitle}`;
+            
+            // On desktop, set initial size to window width after image loads
+            const mainImg = document.getElementById('mainImage');
+            mainImg.onload = function() {
+                if (window.innerWidth > 768) {
+                    // Calculate size to fit 90% of window width
+                    const targetWidth = window.innerWidth * 0.9;
+                    const scale = targetWidth / this.naturalWidth;
+                    
+                    // Set the size directly in pixels (not CSS constraints)
+                    this.style.width = targetWidth + 'px';
+                    this.style.height = (this.naturalHeight * scale) + 'px';
+                }
+            };
+        } else {
+            // Fallback if no parameters
+            document.getElementById('imageTitle').textContent = 'No Image Selected';
+            document.querySelector('.image-info').innerHTML = '<p>No image specified. <a href="instructions.html">Return to instructions</a>.</p>';
+        }
+        
+        // Click to zoom functionality
+        const mainImage = document.getElementById('mainImage');
+        let isZoomed = false;
+        
+        mainImage.addEventListener('click', function() {
+            isZoomed = !isZoomed;
+            
+            if (isZoomed) {
+                this.classList.add('zoomed');
+                // Allow page to scroll to accommodate large image
+                document.body.style.overflow = 'auto';
+            } else {
+                this.classList.remove('zoomed');
+            }
+        });
+        
+        // Escape key to close zoom
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && isZoomed) {
+                mainImage.classList.remove('zoomed');
+                isZoomed = false;
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + P for print
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+            // Backspace or B for back
+            if (e.key === 'Backspace' || e.key.toLowerCase() === 'b') {
+                e.preventDefault();
+                window.location.href = 'instructions.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>Store Locator - Find Zydot Products Near You</title>
+    <meta name="description" content="Find a retail store near you that carries Zydot detox products. Use our store locator to find Ultimate Blend and Ultra Clean in your area.">
+    <meta name="keywords" content="store locator, find zydot, retail locations, where to buy zydot, detox store">
+    <meta name="author" content="Zydot Unlimited Inc.">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.zydot.com/locator.html">
+    <meta property="og:title" content="Store Locator - Find Zydot Products Near You">
+    <meta property="og:description" content="Use our store locator to find Zydot detox products at a retail location near you.">
+    <meta property="og:image" content="https://www.zydot.com/img/zydot-map-pin.png">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://www.zydot.com/locator.html">
+    <meta property="twitter:title" content="Store Locator - Find Zydot Products Near You">
+    <meta property="twitter:description" content="Use our store locator to find Zydot detox products at a retail location near you.">
+    <meta property="twitter:image" content="https://www.zydot.com/img/zydot-map-pin.png">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://www.zydot.com/locator.html">
+    
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="css/universal.css">
+    <link rel="stylesheet" href="css/guarantee.css">
+    <link rel="stylesheet" href="css/newstyle.css">
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Zydot Store Locator",
+        "description": "Find retail locations for Zydot detox products.",
+        "url": "https://www.zydot.com/locator.html",
+        "publisher": {
+            "@type": "Organization",
+            "publisher": {
+                "@type": "Organization",
+                "name": "Zydot Unlimited Inc."
+            }
+        }
+    }
+    </script>
+    <style>
+        #map { 
+            height: 500px; 
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .locator-container {
+            display: flex;
+            gap: 20px;
+            padding: 0 20px;
+        }
+        .locator-wrapper {
+            max-width: 760px;
+            max-width: calc(760px + 4vw);
+            margin: 0 auto;
+            padding: 0 20px; /* To align with content above */
+        }
+        .store-sidebar {
+            width: 30%;
+            min-width: 160px;
+            display: flex;
+            flex-direction: column;
+        }
+        #store-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            height: 450px; /* Adjusted height */
+        }
+        #map-container {
+            width: 70%;
+        }
+        #store-search-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            margin: 0 0 10px 0; /* Override universal 'margin: 0 auto' and add bottom margin */
+            font-size: 1rem;
+        }
+        .store-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            color: white; /* Set default text color to white */
+            font-family: 'mid';
+            /* Responsive font size: scales from 12px to 16px */
+            font-size: clamp(12px, 2.5vw, 16px);
+            /* Improve word wrapping for long store names */
+            word-break: break-word;
+            hyphens: auto;
+        }
+        .store-item:hover { 
+            background-color: #f0f0f0; 
+            color: black; /* Change text to black on hover */
+        }
+        /* Reduce font size for desktop header navigation links */
+        .header__item-3a .header__flex-item h3 {
+            font-size: 112%;
+        }
+        /* Style for the locator intro section */
+        .locator-intro .grid__item--1 {
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Center the items horizontally */
+            text-align: center; /* Center the text within the items */
+        }
+
+    </style>
+</head>
+
+<body>
+    <header class="mobile-header">
+        <div class="mobile-header__container">
+            <a href="/index.html">
+                <img src="/img/zydot-logo.png" alt="Zydot Logo" style="max-width:120px;display:block;margin:0 auto;">
+            </a>
+            <button class="mobile-menu-toggle" aria-label="Open menu">☰</button>
+            <nav class="mobile-nav" style="display:none;">
+                <ul>
+                    <li><a href="/index.html">Zydot Home</a></li>
+                    <li><a href="/ultimate-blend.html">Zydot Ultimate Blend</a></li>
+                    <li><a href="/ultra-clean.html">Zydot Ultra Clean</a></li>
+                    <li><a href="/purchase.html">Purchase</a></li>
+                    <li><a href="/guarantee.html">Money Back Guarantee</a></li>
+                    <li><a href="/faq.html">FAQs</a></li>
+                    <li><a href="/instructions.html">Instructions</a></li>
+                    <li><a href="/tips-for-success.html">Tips for Success</a></li>
+                    <li><a href="/international.html">International</a></li>
+                    <li class="current"><a href="/locator.html">Store Locator</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <style>
+        @media (max-width: 720px) {
+            .desktop-header,
+            header:not(.mobile-header) {
+                display: none !important;
+            }
+
+            .mobile-header {
+                display: block !important;
+            }
+
+            .mobile-header__container {
+                width: 100%;
+                background: linear-gradient(to bottom, #1a237e 0%, #512da8 100%);
+                border-radius: 0 0 16px 16px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+                padding: 8px 0 8px 0;
+                margin-top: 0vw;
+                text-align: center;
+                position: relative;
+            }
+
+            .mobile-nav {
+                margin-top: 16px;
+            }
+
+            .mobile-nav ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                background: linear-gradient(to bottom, #ede7f6 0%, #b39ddb 100%);
+                overflow: hidden;
+                height: auto;
+                min-height: 0;
+                padding-bottom: 0;
+            }
+        }
+
+        @media (min-width: 720px) {
+            .mobile-header {
+                display: none !important;
+            }
+
+            header:not(.mobile-header) {
+                display: block !important;
+            }
+        }
+
+        .mobile-header__container img {
+            margin-bottom: 8px;
+        }
+
+        .mobile-menu-toggle {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: mediumpurple;
+            position: absolute;
+            right: 16px;
+            top: 3px;
+            cursor: pointer;
+        }
+
+        .mobile-nav li {
+            margin: 12px 0;
+        }
+
+        .mobile-nav a {
+            color: indigo;
+            text-decoration: none;
+            font-size: 1.2rem;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var toggle = document.querySelector('.mobile-menu-toggle');
+            var nav = document.querySelector('.mobile-nav');
+            if (toggle && nav) {
+                toggle.addEventListener('click', function () {
+                    nav.style.display = nav.style.display === 'block' ? 'none' : 'block';
+                });
+            }
+        });
+    </script>
+
+    <header>
+
+        <div class="header__wrapper">
+            <div class="header__item header__item-1a" id="clickableDiv">
+                <h4><br><br><br><br><br><br>Original Detox Drink</h4>
+            </div>
+
+            <div class="header__item header__item-1b" id="clickableDiv__2">
+            </div>
+
+            <div class="header__item header__item-1c" id="clickableDiv__3">
+                <h4><br><br><br><br><br><br>Hair Purifying Treatment</h4>
+            </div>
+
+            <div class="header__item header__item-2a">
+                <h1>800-725-2481</h1>
+            </div>
+
+            <div class="header__item header__item-3a">
+
+                <div class="header__flex-item header__flex-item1">
+
+                    <a href='/purchase.html'>
+                        <h3>Purchase</h3>
+                    </a>
+                </div>
+                <div class="header__flex-item header__flex-item2">
+
+                    <a href='/guarantee.html'>
+                        <h3>Guarantee</h3>
+                    </a>
+                </div>
+                <!-- <div class="header__flex-item1" data-url="/index.html"></div> -->
+                <div class="header__flex-item header__flex-item3">
+                    <a href='/faq.html'><h3>FAQs</h3></a>
+
+                </div>
+                <div class="header__flex-item header__flex-item4">
+
+                    <a href='/instructions.html'>
+                        <h3>Instructions</h3>
+                    </a>
+                </div>
+                <div class="header__flex-item header__flex-item4">
+
+                    <a href='/tips-for-success.html'>
+                        <h3>Tips for Success</h3>
+                    </a>
+                </div>
+                <div class="header__flex-item header__flex-item5">
+
+                    <a href='/international.html'>
+                        <h3>International</h3>
+                    </a>
+                </div>
+                <div class="header__flex-item header__flex-item5">
+
+                    <a href='/privacy.html'>
+                        <h3>Privacy</h3>
+                    </a>
+                </div>
+ <div class="header__flex-item header__flex-item5 current">
+                    <a href='/locator.html'><h3>
+                    Locator</h3></a>
+                </div>
+                
+            </div>
+
+            <div class="header__item header__item-4a"></div>
+            <div class="header__zydot--invisible-area">
+
+
+            </div>
+        </div>
+        <div class="header__zydot--invisible-area">
+
+
+        </div>
+    </header>
+    <h6><br></h6>
+
+    <div class="sales-statement">
+        Orders placed after 12:00 noon are processed and picked up the following business day.<br><br>
+    </div>
+    <h6><br></h6>
+
+    <div class="grid__wrapper locator-intro">
+        <div class="grid__item grid__item--1">
+            <h2 class="grid__item__title-privacy">Find Zydot Near You</h2>
+            <p>Use our interactive map to find a retail location that carries Zydot products. Click on a store in the list or a pin on the map for more details.</p>
+        </div>
+    </div>
+
+    <div class="locator-wrapper">
+        <div class="locator-container">
+            <div class="store-sidebar">
+                <input type="text" id="store-search-input" placeholder="Search...">
+                <div id="store-list"></div>
+            </div>
+            <div id="map-container"><div id="map"></div></div>
+        </div>
+    </div>
+    
+
+
+    <h6><br></h6>
+    <br>
+    <br>
+    <footer class='footer'>
+        <div class="footer__container footer__container--left">
+            
+            <img src="/img/zydot-logo.png">
+            <p>Zydot Unlimited Inc. is the first and the best detox product supplier since 1987.</p>
+            <p>Tulsa, OK USA 74145<br>800&#8209;725&#8209;2481</p>
+            <p> Copyright © 2025 Zydot Unlimited Inc.</p>
+            <p> version 111225</p>
+        </div>
+
+        <div class="footer__container footer__container--center">
+            <h4>Zydot Products</h4>
+            <li><a href="/ultra-clean.html">Ultra Clean Hair Purifying Treatment</a></li>
+            <li><a href="/ultimate-blend.html">Ultimate Blend Original Detox Drink</a></li>
+            <li><a href="/international.html">International Products</a></li>
+            <!-- <li><a href="#">Blank</a></li>
+            <li><a href="#">Blank</a></li> -->
+        </div>
+
+        <div class="footer__container footer__container--right">
+            <h4>Zydot Resources</h4>
+            <li><a href="/purchase.html">Purchase Zydot</a></li>
+            <li><a href="/guarantee.html">Zydot Money&nbsp;Back Guarantee</a></li>
+            <li><a href="/faq.html">FAQs</a></li>
+            <li><a href="/tips-for-success.html">Tips for Success</a></li>
+            <li><a href="/privacy.html">Privacy Statement</a></li>
+        </div>
+
+    </footer>
+    <br><br><br><br><br>
+
+    </div>
+
+    <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/myfunctions.js"></script>
+    <script src="js/index.js"></script>
+    <script src="js/locator.js"></script>
+
+</body>
+
+</html>

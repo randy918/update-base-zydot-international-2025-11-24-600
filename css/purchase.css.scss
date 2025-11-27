@@ -1,0 +1,19 @@
+```scss
+.header__item-4a {
+  grid-area: 1 / 1 / 4 / 11;
+  background: url("../img/background-nav-4.png");
+  background-size: cover;
+  background-repeat: repeat-x;
+  z-index: 8;
+  width: 100%;
+  border-radius: 0 0 10px 10px;
+  max-height: 228px;
+  animation: nav-bg-scroll-shared 60s linear infinite;
+  background-position-x: 0;
+}
+
+@keyframes nav-bg-scroll-shared {
+  0% { background-position-x: 0; }
+  100% { background-position-x: -200vw; }
+}
+```
